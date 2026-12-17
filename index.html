@@ -24,6 +24,10 @@
   input{width:100%;background:#12151b;border:1px solid var(--stroke);border-radius:10px;
         color:var(--text);padding:11px 12px;font-size:15px}
   input[type=checkbox]{width:auto}
+  .pwrap{position:relative}
+  .pwrap input{padding-right:60px}
+  .eye{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12px;
+       color:var(--accent);cursor:pointer;user-select:none;font-weight:600}
   button{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:11px 16px;
          font-size:15px;font-weight:600;cursor:pointer;margin-top:16px;width:100%}
   button.sec{background:var(--accentSoft);color:var(--accent);width:auto;margin:0;padding:8px 13px;font-size:13px}
@@ -99,11 +103,11 @@
     <p>Use the same username, password and passphrase you set in the app.
        Everything is decrypted here in your browser — nothing is sent anywhere except your Firebase.</p>
     <label>Username</label>
-    <input id="user" autocomplete="username" placeholder="e.g. parimal">
+    <input id="user" autocomplete="username" placeholder="e.g. your name">
     <label>Password</label>
-    <input id="pass" type="password" autocomplete="current-password">
+    <div class="pwrap"><input id="pass" type="password" autocomplete="current-password"><span class="eye" data-t="pass">show</span></div>
     <label>Encryption passphrase</label>
-    <input id="phrase" type="password" placeholder="the secret phrase from the app">
+    <div class="pwrap"><input id="phrase" type="password" placeholder="your secret phrase"><span class="eye" data-t="phrase">show</span></div>
     <label style="display:flex;align-items:center;gap:8px;margin-top:14px;color:var(--text)">
       <input type="checkbox" id="remember" checked> Remember on this computer</label>
     <button id="signin">Sign in</button>
@@ -386,6 +390,10 @@ async function loadAndShow(){
   $("refresh").style.display=""; $("logout").style.display=""; $("autoWrap").style.display="flex";
   all=await fetchAll();render();
 }
+
+document.addEventListener("click", e=>{const eye=e.target.closest(".eye");if(!eye) return;
+  const inp=$(eye.dataset.t);const showing=inp.type==="password";
+  inp.type=showing?"text":"password";eye.textContent=showing?"hide":"show";});
 
 $("signin").addEventListener("click", async ()=>{
   $("err").textContent="";
