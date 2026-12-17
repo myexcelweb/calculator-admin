@@ -52,6 +52,8 @@
   .dev .meta{font-size:12px;color:var(--sub)}
   .dev .edit{color:var(--sub);cursor:pointer;font-size:14px;padding:0 6px}
   .dev .edit:hover{color:var(--accent)}
+  .dev .trash{color:var(--sub);cursor:pointer;font-size:13px;padding:0 4px}
+  .dev .trash:hover{color:var(--danger)}
   .bars{display:flex;align-items:flex-end;gap:6px;height:90px;margin-top:6px}
   .bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
   .bar .b{width:70%;background:var(--accent);border-radius:4px 4px 0 0;min-height:2px}
@@ -134,6 +136,7 @@
       <button class="ghost" id="selNone">Clear selection</button>
       <button class="danger" id="delSel">Delete selected</button>
       <button class="danger" id="delShown">Delete all shown</button>
+      <button class="danger" id="delAllData">Delete ALL data</button>
       <span style="flex:1"></span>
       <button class="sec" id="expCsv">Export CSV</button>
       <button class="sec" id="expJson">Export JSON</button>
@@ -280,7 +283,8 @@ function renderDash(){
         ${devRows.map(r=>`<div class="dev">
           <span class="nm">${esc(r.d)}</span>
           <span class="meta">${r.n} msg · ${rel(r.last)}
-            <span class="edit" data-ren="${esc(r.d)}" title="Rename device">✎</span></span>
+            <span class="edit" data-ren="${esc(r.d)}" title="Rename device">✎</span>
+            <span class="trash" data-deldev="${esc(r.d)}" title="Delete this device's entire data">🗑</span></span>
         </div>`).join("")||'<div class="meta">No devices yet</div>'}
       </div>
       <div class="panel"><h3>Top apps</h3>
@@ -328,6 +332,9 @@ document.addEventListener("click", async e=>{
   if(del){const rid=del.dataset.rid;
     if(!confirm("Delete this message from the cloud?\nIt disappears from every device. Cannot be undone.")) return;
     del.disabled=true;try{await deleteEntry(rid);all=all.filter(m=>m.rid!==rid);selected.delete(rid);render();}catch(err){alert(err);del.disabled=false;}return;}
+  const dd=e.target.closest(".trash");
+  if(dd){const dev=dd.dataset.deldev;const rows=all.filter(m=>m.device===dev);
+    await bulkDelete(rows,`message(s) from "${dev}"`);return;}
   const ren=e.target.closest(".edit");
   if(ren){const old=ren.dataset.ren;const nn=prompt("Rename device \""+old+"\" to:",old);
     if(!nn||nn.trim()===""||nn.trim()===old) return;
@@ -359,6 +366,10 @@ async function bulkDelete(rows,label){
 }
 $("delSel").addEventListener("click", ()=>bulkDelete(filtered().filter(m=>selected.has(m.rid)),"selected message(s)"));
 $("delShown").addEventListener("click", ()=>bulkDelete(filtered(),"message(s) shown"));
+$("delAllData").addEventListener("click", ()=>{
+  if(!all.length){alert("No data to delete.");return;}
+  if(!confirm(`Delete ALL ${all.length} messages from EVERY device?\nThis wipes everything in the cloud and cannot be undone.`)) return;
+  bulkDelete(all.slice(),"message(s) from all devices");});
 
 // ---- export ----
 function download(name,text,type){const blob=new Blob([text],{type});const a=document.createElement("a");
