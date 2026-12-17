@@ -12,7 +12,7 @@
        font-family:"Segoe UI",Roboto,system-ui,sans-serif;font-size:15px}
   header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--stroke);
          padding:12px 20px;z-index:5}
-  h1{margin:0;font-size:19px;display:flex;align-items:center;gap:10px}
+  h1{margin:0;font-size:19px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   h1 .dot{width:10px;height:10px;border-radius:50%;background:var(--danger)}
   h1 .dot.on{background:var(--ok)}
   .wrap{max-width:1000px;margin:0 auto;padding:18px}
@@ -22,7 +22,7 @@
   .login p{margin:0 0 16px;color:var(--sub);font-size:13px}
   label{display:block;font-size:12px;color:var(--sub);margin:12px 0 4px}
   input{width:100%;background:#12151b;border:1px solid var(--stroke);border-radius:10px;
-        color:var(--text);padding:11px 12px;font-size:15px}
+        color:var(--text);padding:11px 12px;font-size:16px}
   input[type=checkbox]{width:auto}
   .pwrap{position:relative}
   .pwrap input{padding-right:60px}
@@ -84,8 +84,29 @@
   mark{background:var(--warn);color:#1a1d24;border-radius:3px;padding:0 2px}
   .muted{color:var(--sub);text-align:center;padding:30px}
   small.hint{color:var(--sub)}
-  @media(max-width:720px){.cards{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}
-  @media print{header,.toolbar,.actions,.chips,.panel .edit,.msg .chk,.msg .del,.dash-ctrl{display:none!important}
+  @media(max-width:760px){
+    .cards{grid-template-columns:repeat(2,1fr)}
+    .two{grid-template-columns:1fr}
+  }
+  @media(max-width:560px){
+    .wrap{padding:12px}
+    header{padding:10px 12px}
+    h1{font-size:16px;gap:6px}
+    h1 .sec{padding:7px 10px;font-size:12px}
+    .login{margin:20px auto;padding:18px}
+    .card{padding:11px}
+    .card .n{font-size:22px}
+    .panel{padding:12px}
+    .toolbar input[type=text]{flex:1 1 100%;min-width:0}
+    .actions{gap:6px}
+    .actions>span{display:none}
+    .actions button{flex:1 1 auto;min-height:42px;padding:9px 10px;font-size:12px}
+    .chip{padding:8px 13px}
+    .msg{padding:10px 12px}
+    .msg .top{flex-wrap:wrap;gap:4px}
+    .bars{height:80px}
+  }
+  @media print{header,.toolbar,.actions,.chips,.panel .edit,.panel .trash,.msg .chk,.msg .del{display:none!important}
     body{background:#fff;color:#000}.msg{border-color:#ccc}}
 </style>
 </head>
