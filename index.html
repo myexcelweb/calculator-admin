@@ -2,8 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Calculator Admin</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f1115">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Calculator">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <style>
   :root{--bg:#0f1115;--card:#1a1d24;--card2:#20242c;--text:#e8eaef;--sub:#9aa1ad;--accent:#4f8cff;
         --accentSoft:#1e2b44;--stroke:#272c35;--ok:#45c08a;--danger:#ff6b6b;--warn:#ffb648;}
@@ -445,6 +452,8 @@ $("signin").addEventListener("click", async ()=>{
 });
 $("refresh").addEventListener("click", refreshNow);
 $("logout").addEventListener("click", ()=>{localStorage.removeItem("tr");location.reload();});
+
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}
 
 (async ()=>{const saved=localStorage.getItem("tr");if(!saved) return;
   try{const {u,p,ph}=JSON.parse(saved);$("user").value=u;$("pass").value=p;$("phrase").value=ph;
