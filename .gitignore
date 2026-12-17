@@ -1,0 +1,6 @@
+# never commit secrets or build artifacts
+*credentials*.txt
+*.apk
+*.zip
+google-services.json
+.DS_Store

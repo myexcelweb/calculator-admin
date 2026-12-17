@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculator Admin</title>
+<style>
+  :root{--bg:#0f1115;--card:#1a1d24;--card2:#20242c;--text:#e8eaef;--sub:#9aa1ad;--accent:#4f8cff;
+        --accentSoft:#1e2b44;--stroke:#272c35;--ok:#45c08a;--danger:#ff6b6b;--warn:#ffb648;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font-family:"Segoe UI",Roboto,system-ui,sans-serif;font-size:15px}
+  header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--stroke);
+         padding:12px 20px;z-index:5}
+  h1{margin:0;font-size:19px;display:flex;align-items:center;gap:10px}
+  h1 .dot{width:10px;height:10px;border-radius:50%;background:var(--danger)}
+  h1 .dot.on{background:var(--ok)}
+  .wrap{max-width:1000px;margin:0 auto;padding:18px}
+  .login{background:var(--card);border:1px solid var(--stroke);border-radius:14px;
+         padding:22px;max-width:420px;margin:40px auto}
+  .login h2{margin:0 0 4px;font-size:18px}
+  .login p{margin:0 0 16px;color:var(--sub);font-size:13px}
+  label{display:block;font-size:12px;color:var(--sub);margin:12px 0 4px}
+  input{width:100%;background:#12151b;border:1px solid var(--stroke);border-radius:10px;
+        color:var(--text);padding:11px 12px;font-size:15px}
+  input[type=checkbox]{width:auto}
+  button{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:11px 16px;
+         font-size:15px;font-weight:600;cursor:pointer;margin-top:16px;width:100%}
+  button.sec{background:var(--accentSoft);color:var(--accent);width:auto;margin:0;padding:8px 13px;font-size:13px}
+  button.ghost{background:transparent;color:var(--sub);border:1px solid var(--stroke);
+               width:auto;margin:0;padding:8px 13px;font-size:13px;font-weight:600}
+  button.danger{background:transparent;color:var(--danger);border:1px solid var(--stroke);
+                width:auto;margin:0;padding:8px 13px;font-size:13px;font-weight:600}
+  .err{color:var(--danger);font-size:13px;margin-top:12px;min-height:18px}
+
+  /* dashboard */
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+  .card{background:var(--card);border:1px solid var(--stroke);border-radius:12px;padding:14px}
+  .card .n{font-size:26px;font-weight:700}
+  .card .l{font-size:12px;color:var(--sub);margin-top:2px}
+  .panel{background:var(--card);border:1px solid var(--stroke);border-radius:12px;padding:14px;margin-bottom:14px}
+  .panel h3{margin:0 0 10px;font-size:13px;color:var(--sub);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+  .dev{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--stroke)}
+  .dev:first-of-type{border-top:0}
+  .dev .nm{font-weight:600}
+  .dev .meta{font-size:12px;color:var(--sub)}
+  .dev .edit{color:var(--sub);cursor:pointer;font-size:14px;padding:0 6px}
+  .dev .edit:hover{color:var(--accent)}
+  .bars{display:flex;align-items:flex-end;gap:6px;height:90px;margin-top:6px}
+  .bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+  .bar .b{width:70%;background:var(--accent);border-radius:4px 4px 0 0;min-height:2px}
+  .bar .c{font-size:10px;color:var(--sub)}
+  .bar .d{font-size:10px;color:var(--sub)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+  .toolbar input[type=text]{flex:1;min-width:180px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .chip{border:1px solid var(--stroke);background:var(--card);border-radius:16px;
+        padding:6px 13px;font-size:13px;cursor:pointer;user-select:none}
+  .chip.sel{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .chip.date.sel{background:var(--warn);border-color:var(--warn);color:#1a1d24}
+  .msg{background:var(--card);border:1px solid var(--stroke);border-radius:12px;
+       padding:11px 14px;margin-bottom:9px;display:flex;gap:12px}
+  .msg.sel{border-color:var(--accent)}
+  .msg .chk{padding-top:2px}
+  .msg .main{flex:1;min-width:0}
+  .msg .top{display:flex;justify-content:space-between;gap:12px;font-size:12px;margin-bottom:4px}
+  .msg .app{color:var(--accent);font-weight:600}
+  .msg .app .dev{color:var(--ok)}
+  .msg .time{color:var(--sub);white-space:nowrap}
+  .msg .time .del{background:transparent;border:0;color:var(--sub);cursor:pointer;font-size:14px;width:auto;margin:0;padding:0 2px 0 8px}
+  .msg .time .del:hover{color:var(--danger)}
+  .msg .body{white-space:pre-wrap;word-break:break-word}
+  mark{background:var(--warn);color:#1a1d24;border-radius:3px;padding:0 2px}
+  .muted{color:var(--sub);text-align:center;padding:30px}
+  small.hint{color:var(--sub)}
+  @media(max-width:720px){.cards{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}
+  @media print{header,.toolbar,.actions,.chips,.panel .edit,.msg .chk,.msg .del,.dash-ctrl{display:none!important}
+    body{background:#fff;color:#000}.msg{border-color:#ccc}}
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="dot" id="dot"></span> Calculator Admin
+    <span style="flex:1"></span>
+    <label style="display:none;margin:0;color:var(--text);font-size:13px;align-items:center;gap:6px" id="autoWrap">
+      <input type="checkbox" id="auto"> Auto-refresh</label>
+    <button class="sec" id="refresh" style="display:none">↻ Refresh</button>
+    <button class="sec" id="logout" style="display:none">Sign out</button>
+  </h1>
+</header>
+
+<div class="wrap">
+  <!-- Login -->
+  <div class="login" id="login">
+    <h2>Sign in</h2>
+    <p>Use the same username, password and passphrase you set in the app.
+       Everything is decrypted here in your browser — nothing is sent anywhere except your Firebase.</p>
+    <label>Username</label>
+    <input id="user" autocomplete="username" placeholder="e.g. parimal">
+    <label>Password</label>
+    <input id="pass" type="password" autocomplete="current-password">
+    <label>Encryption passphrase</label>
+    <input id="phrase" type="password" placeholder="the secret phrase from the app">
+    <label style="display:flex;align-items:center;gap:8px;margin-top:14px;color:var(--text)">
+      <input type="checkbox" id="remember" checked> Remember on this computer</label>
+    <button id="signin">Sign in</button>
+    <div class="err" id="err"></div>
+  </div>
+
+  <!-- App -->
+  <div id="app" style="display:none">
+    <!-- dashboard -->
+    <div id="dash"></div>
+
+    <!-- controls -->
+    <div class="toolbar">
+      <input type="text" id="search" placeholder="Search messages…">
+      <small class="hint" id="count"></small>
+    </div>
+    <div class="chips" id="dateChips"></div>
+    <div class="chips" id="devChips"></div>
+    <div class="chips" id="appChips"></div>
+    <div class="actions">
+      <button class="ghost" id="selAll">Select all shown</button>
+      <button class="ghost" id="selNone">Clear selection</button>
+      <button class="danger" id="delSel">Delete selected</button>
+      <button class="danger" id="delShown">Delete all shown</button>
+      <span style="flex:1"></span>
+      <button class="sec" id="expCsv">Export CSV</button>
+      <button class="sec" id="expJson">Export JSON</button>
+      <button class="sec" id="printBtn">Print</button>
+    </div>
+    <div id="list"></div>
+  </div>
+</div>
+
+<script>
+const API_KEY = "AIzaSyBKcy2Po4gzBHBFHi-j1X1evquo3SrRerQ";
+const PROJECT_ID = "text-rescue";
+const EMAIL_DOMAIN = "@textrescue.local";
+const FS = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
+
+// Must match Crypto.java exactly
+const SALT = new TextEncoder().encode("textrescue-sync-v1");
+const ITER = 12000, PREFIX = "e1:";
+
+let idToken=null, uid=null, cryptoKey=null;
+let all=[], selDev="ALL", selApp="ALL", selDate="ALL";
+let selected=new Set(), autoTimer=null;
+
+const $ = id => document.getElementById(id);
+
+async function deriveKey(passphrase){
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(passphrase),
+    "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey(
+    {name:"PBKDF2", salt:SALT, iterations:ITER, hash:"SHA-256"},
+    base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+}
+function b64ToBytes(b64){const bin=atob(b64);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return a;}
+async function decrypt(value){
+  if(!value||!value.startsWith(PREFIX)) return value||"";
+  try{const raw=b64ToBytes(value.slice(PREFIX.length));const iv=raw.slice(0,12),ct=raw.slice(12);
+    const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv},cryptoKey,ct);return new TextDecoder().decode(pt);
+  }catch(e){return "[cannot decrypt — wrong passphrase?]";}
+}
+
+async function signIn(user,pass){
+  const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${API_KEY}`,
+    {method:"POST",headers:{"Content-Type":"application/json"},
+     body:JSON.stringify({email:user.trim().toLowerCase()+EMAIL_DOMAIN,password:pass,returnSecureToken:true})});
+  const j=await r.json();
+  if(j.error){const m=j.error.message||"";
+    if(m.startsWith("EMAIL_NOT_FOUND")) throw "No such username — create it in the app first";
+    if(m.startsWith("INVALID_PASSWORD")||m.startsWith("INVALID_LOGIN_CREDENTIALS")) throw "Wrong password";
+    throw m;}
+  idToken=j.idToken; uid=j.localId;
+}
+
+async function fetchAll(){
+  let out=[],pageToken=null;
+  for(let page=0;page<20;page++){
+    let url=`${FS}/users/${uid}/entries?pageSize=300&orderBy=${encodeURIComponent("time desc")}`;
+    if(pageToken) url+=`&pageToken=${encodeURIComponent(pageToken)}`;
+    const r=await fetch(url,{headers:{Authorization:"Bearer "+idToken}});
+    if(!r.ok) throw "Download failed ("+r.status+")";
+    const j=await r.json();
+    (j.documents||[]).forEach(d=>{const f=d.fields||{};
+      out.push({rid:d.name.split("/").pop(),
+        pkg:(f.pkg&&f.pkg.stringValue)||"",
+        app:(f.app&&f.app.stringValue)||"",
+        device:(f.deviceName&&f.deviceName.stringValue)||"?",
+        bodyEnc:(f.body&&f.body.stringValue)||"",
+        time:Number((f.time&&f.time.integerValue)||0)});});
+    pageToken=j.nextPageToken; if(!pageToken) break;
+  }
+  for(const m of out) m.body=await decrypt(m.bodyEnc);
+  out.sort((a,b)=>b.time-a.time);
+  return out;
+}
+
+async function patchField(rid,field,value){
+  const url=`${FS}/users/${uid}/entries/${encodeURIComponent(rid)}?updateMask.fieldPaths=${field}`;
+  const body=JSON.stringify({fields:{[field]:{stringValue:value}}});
+  const r=await fetch(url,{method:"PATCH",headers:{Authorization:"Bearer "+idToken,"Content-Type":"application/json"},body});
+  if(!r.ok) throw "Update failed ("+r.status+")";
+}
+async function deleteEntry(rid){
+  const r=await fetch(`${FS}/users/${uid}/entries/${encodeURIComponent(rid)}`,{method:"DELETE",headers:{Authorization:"Bearer "+idToken}});
+  if(!r.ok) throw "Delete failed ("+r.status+")";
+}
+
+// ---- time helpers ----
+function fmt(t){const d=new Date(t);return d.toLocaleString([],{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});}
+function rel(t){if(!t) return "never";const s=(Date.now()-t)/1000;
+  if(s<60) return "just now";if(s<3600) return Math.floor(s/60)+"m ago";
+  if(s<86400) return Math.floor(s/3600)+"h ago";return Math.floor(s/86400)+"d ago";}
+function dayStart(d){return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();}
+function dateRange(sel){
+  const now=new Date(),st=dayStart(now);
+  if(sel==="today") return [st,Infinity];
+  if(sel==="yesterday") return [st-86400000,st];
+  if(sel==="7d") return [Date.now()-7*86400000,Infinity];
+  if(sel==="30d") return [Date.now()-30*86400000,Infinity];
+  return [-Infinity,Infinity];
+}
+
+function filtered(){
+  const q=$("search").value.trim().toLowerCase();
+  const [lo,hi]=dateRange(selDate);
+  return all.filter(m=>
+    (selDev==="ALL"||m.device===selDev)&&
+    (selApp==="ALL"||m.app===selApp)&&
+    (m.time>=lo&&m.time<hi)&&
+    (!q||(m.body||"").toLowerCase().includes(q)));
+}
+
+function esc(s){return (s||"").replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function hl(text,q){const e=esc(text);if(!q) return e;
+  const re=new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');return e.replace(re,'<mark>$1</mark>');}
+function chip(val,label,sel,kind,extra){
+  return `<span class="chip ${extra||''} ${val===sel?'sel':''}" data-kind="${kind}" data-val="${esc(val)}">${esc(label)}</span>`;}
+
+// ---- dashboard ----
+function renderDash(){
+  const devs=[...new Set(all.map(m=>m.device))];
+  const apps=[...new Set(all.map(m=>m.app))];
+  const st=dayStart(new Date());
+  const todayCount=all.filter(m=>m.time>=st).length;
+
+  // per-device: count + last seen
+  const devRows=devs.map(d=>{const ms=all.filter(m=>m.device===d);
+    return {d,n:ms.length,last:Math.max(...ms.map(m=>m.time))};})
+    .sort((a,b)=>b.n-a.n);
+  // top apps
+  const appRows=apps.map(a=>({a,n:all.filter(m=>m.app===a).length})).sort((x,y)=>y.n-x.n).slice(0,6);
+  // activity last 7 days
+  const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);
+    const s=dayStart(d),e=s+86400000;days.push({label:d.toLocaleDateString([],{weekday:"short"}),n:all.filter(m=>m.time>=s&&m.time<e).length});}
+  const max=Math.max(1,...days.map(d=>d.n));
+
+  $("dash").innerHTML=`
+    <div class="cards">
+      <div class="card"><div class="n">${all.length}</div><div class="l">Total messages</div></div>
+      <div class="card"><div class="n">${devs.length}</div><div class="l">Devices</div></div>
+      <div class="card"><div class="n">${apps.length}</div><div class="l">Apps</div></div>
+      <div class="card"><div class="n">${todayCount}</div><div class="l">Today</div></div>
+    </div>
+    <div class="two">
+      <div class="panel"><h3>Devices</h3>
+        ${devRows.map(r=>`<div class="dev">
+          <span class="nm">${esc(r.d)}</span>
+          <span class="meta">${r.n} msg · ${rel(r.last)}
+            <span class="edit" data-ren="${esc(r.d)}" title="Rename device">✎</span></span>
+        </div>`).join("")||'<div class="meta">No devices yet</div>'}
+      </div>
+      <div class="panel"><h3>Top apps</h3>
+        ${appRows.map(r=>`<div class="dev"><span class="nm">${esc(r.a)}</span><span class="meta">${r.n}</span></div>`).join("")||'<div class="meta">—</div>'}
+      </div>
+    </div>
+    <div class="panel"><h3>Activity · last 7 days</h3>
+      <div class="bars">
+        ${days.map(d=>`<div class="bar"><div class="c">${d.n||''}</div><div class="b" style="height:${Math.round(d.n/max*72)}px"></div><div class="d">${d.label}</div></div>`).join("")}
+      </div>
+    </div>`;
+}
+
+function render(){
+  renderDash();
+  // chips
+  $("dateChips").innerHTML=[["ALL","All dates"],["today","Today"],["yesterday","Yesterday"],["7d","Last 7 days"],["30d","Last 30 days"]]
+    .map(([v,l])=>chip(v,l,selDate,"date","date")).join("");
+  const devs=[...new Set(all.map(m=>m.device))].sort();
+  $("devChips").innerHTML=chip("ALL","All devices",selDev,"dev")+devs.map(d=>chip(d,d,selDev,"dev")).join("");
+  const apps=[...new Set(all.map(m=>m.app))].sort();
+  $("appChips").innerHTML=chip("ALL","All apps",selApp,"app")+apps.map(a=>chip(a,a,selApp,"app")).join("");
+
+  const q=$("search").value.trim().toLowerCase();
+  const rows=filtered();
+  const selCount=rows.filter(m=>selected.has(m.rid)).length;
+  $("count").textContent=rows.length+" message"+(rows.length===1?"":"s")+(selCount?` · ${selCount} selected`:"");
+  $("delSel").style.display=selCount?"":"none";
+  $("list").innerHTML=rows.length?rows.map(m=>`
+    <div class="msg ${selected.has(m.rid)?'sel':''}">
+      <div class="chk"><input type="checkbox" data-pick="${esc(m.rid)}" ${selected.has(m.rid)?'checked':''}></div>
+      <div class="main">
+        <div class="top">
+          <span class="app">${esc(m.app)} <span class="dev">· ${esc(m.device)}</span></span>
+          <span class="time">${fmt(m.time)}<button class="del" title="Delete" data-rid="${esc(m.rid)}">🗑</button></span>
+        </div>
+        <div class="body">${hl(m.body,q)}</div>
+      </div>
+    </div>`).join(""):`<div class="muted">No messages match.</div>`;
+}
+
+// ---- events ----
+document.addEventListener("click", async e=>{
+  const del=e.target.closest(".del");
+  if(del){const rid=del.dataset.rid;
+    if(!confirm("Delete this message from the cloud?\nIt disappears from every device. Cannot be undone.")) return;
+    del.disabled=true;try{await deleteEntry(rid);all=all.filter(m=>m.rid!==rid);selected.delete(rid);render();}catch(err){alert(err);del.disabled=false;}return;}
+  const ren=e.target.closest(".edit");
+  if(ren){const old=ren.dataset.ren;const nn=prompt("Rename device \""+old+"\" to:",old);
+    if(!nn||nn.trim()===""||nn.trim()===old) return;
+    const name=nn.trim();const rows=all.filter(m=>m.device===old);
+    if(!confirm(`Rename "${old}" to "${name}" on ${rows.length} message(s)?`)) return;
+    let ok=0;for(const m of rows){try{await patchField(m.rid,"deviceName",name);m.device=name;ok++;}catch(e2){}}
+    if(selDev===old) selDev=name;render();alert("Renamed "+ok+" message(s).");return;}
+  const c=e.target.closest(".chip");
+  if(c){if(c.dataset.kind==="dev") selDev=c.dataset.val;
+    else if(c.dataset.kind==="app") selApp=c.dataset.val;
+    else selDate=c.dataset.val;render();return;}
+});
+document.addEventListener("change", e=>{
+  const pick=e.target.closest("[data-pick]");
+  if(pick){const rid=pick.dataset.pick;if(pick.checked) selected.add(rid); else selected.delete(rid);render();}
+});
+$("search").addEventListener("input", render);
+
+$("selAll").addEventListener("click", ()=>{filtered().forEach(m=>selected.add(m.rid));render();});
+$("selNone").addEventListener("click", ()=>{selected.clear();render();});
+
+async function bulkDelete(rows,label){
+  if(!rows.length){alert("Nothing to delete.");return;}
+  if(!confirm(`Delete ${rows.length} ${label} from the cloud?\nThey disappear from every device. Cannot be undone.`)) return;
+  let ok=0,fail=0;
+  for(const m of rows){try{await deleteEntry(m.rid);ok++;}catch(e){fail++;}}
+  const gone=new Set(rows.map(m=>m.rid));all=all.filter(m=>!gone.has(m.rid));selected.clear();render();
+  alert(`Deleted ${ok}${fail?` (${fail} failed)`:""}.`);
+}
+$("delSel").addEventListener("click", ()=>bulkDelete(filtered().filter(m=>selected.has(m.rid)),"selected message(s)"));
+$("delShown").addEventListener("click", ()=>bulkDelete(filtered(),"message(s) shown"));
+
+// ---- export ----
+function download(name,text,type){const blob=new Blob([text],{type});const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href);}
+function csvCell(s){return '"'+String(s==null?"":s).replace(/"/g,'""')+'"';}
+$("expCsv").addEventListener("click", ()=>{
+  const rows=filtered();const head=["Device","App","Package","DateTime","Message"];
+  const lines=[head.map(csvCell).join(",")].concat(rows.map(m=>
+    [m.device,m.app,m.pkg,fmt(m.time),m.body].map(csvCell).join(",")));
+  download("textrescue-"+Date.now()+".csv","\uFEFF"+lines.join("\r\n"),"text/csv");});
+$("expJson").addEventListener("click", ()=>{
+  const rows=filtered().map(m=>({device:m.device,app:m.app,pkg:m.pkg,time:m.time,datetime:fmt(m.time),body:m.body}));
+  download("textrescue-"+Date.now()+".json",JSON.stringify(rows,null,2),"application/json");});
+$("printBtn").addEventListener("click", ()=>window.print());
+
+// ---- auto-refresh ----
+$("auto").addEventListener("change", ()=>{
+  if($("auto").checked){autoTimer=setInterval(refreshNow,30000);}
+  else{clearInterval(autoTimer);autoTimer=null;}
+});
+async function refreshNow(){
+  try{const prev=all.length;all=await fetchAll();render();
+    const diff=all.length-prev;if(diff>0){$("count").textContent+=`  ·  ${diff} new`;}
+  }catch(e){/* keep old data */}
+}
+
+async function loadAndShow(){
+  $("dot").classList.add("on");
+  $("list").innerHTML=`<div class="muted">Loading…</div>`;
+  $("login").style.display="none"; $("app").style.display="";
+  $("refresh").style.display=""; $("logout").style.display=""; $("autoWrap").style.display="flex";
+  all=await fetchAll();render();
+}
+
+$("signin").addEventListener("click", async ()=>{
+  $("err").textContent="";
+  const u=$("user").value,p=$("pass").value,ph=$("phrase").value;
+  if(!u||!p||!ph){$("err").textContent="Fill in all three fields.";return;}
+  $("signin").textContent="Signing in…";$("signin").disabled=true;
+  try{cryptoKey=await deriveKey(ph);await signIn(u,p);
+    if($("remember").checked) localStorage.setItem("tr",JSON.stringify({u,p,ph})); else localStorage.removeItem("tr");
+    await loadAndShow();
+  }catch(err){$("err").textContent=typeof err==="string"?err:(err.message||"Sign-in failed");}
+  finally{$("signin").textContent="Sign in";$("signin").disabled=false;}
+});
+$("refresh").addEventListener("click", refreshNow);
+$("logout").addEventListener("click", ()=>{localStorage.removeItem("tr");location.reload();});
+
+(async ()=>{const saved=localStorage.getItem("tr");if(!saved) return;
+  try{const {u,p,ph}=JSON.parse(saved);$("user").value=u;$("pass").value=p;$("phrase").value=ph;
+    cryptoKey=await deriveKey(ph);await signIn(u,p);await loadAndShow();}catch(e){}})();
+</script>
+</body>
+</html>
